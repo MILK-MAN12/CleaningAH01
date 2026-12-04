@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cleaning checklist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#1d2b29;--mute:#5d6f6b;--line:#d3dfdb;--acc:#1f7a6d;--accsoft:#d9eee9;--warn:#b86a12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121c1a;--card:#1b2927;--ink:#e6f0ed;--mute:#97aca7;--line:#2c3d3a;--acc:#4fc0ad;--accsoft:#1f3a35;--warn:#e0a05a}}
+:root[data-theme="dark"]{--bg:#121c1a;--card:#1b2927;--ink:#e6f0ed;--mute:#97aca7;--line:#2c3d3a;--acc:#4fc0ad;--accsoft:#1f3a35;--warn:#e0a05a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:26px;margin:4px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.days button,.tabs button{font:inherit;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;white-space:nowrap}
+.days button[aria-pressed="true"],.tabs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{flex:1;padding:8px 6px;border-radius:12px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:2px 0 16px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.sec h2{font-size:18px;margin:0}
+.sec .s{color:var(--mute);font-size:15px;margin:0 0 6px}
+.sec.bonus h2{color:var(--warn)}
+label{display:flex;gap:12px;align-items:center;padding:10px 0;min-height:48px;border-top:1px solid var(--line)}
+label:first-of-type{border-top:0}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;border:2px solid var(--acc);border-radius:8px;background:transparent;margin:0}
+input[type=checkbox]:checked{background:var(--acc)}
+input[type=checkbox]:checked::after{content:"";display:block;width:7px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:translate(8px,3px) rotate(45deg)}
+input[type=checkbox]:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+input:checked+span{color:var(--mute);text-decoration:line-through}
+.note{background:var(--accsoft);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+ul.menu{margin:4px 0 0;padding-left:20px}
+ul.menu li{padding:3px 0}
+.reset{font:inherit;background:none;border:0;color:var(--mute);text-decoration:underline;padding:12px 4px;min-height:44px}
+.done{text-align:center;font-weight:700;color:var(--acc);padding:6px}
+.wk{display:flex;gap:6px;align-items:center;margin:0 0 14px;color:var(--mute);font-size:15px}
+.wk b{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc);display:inline-block}
+.wk b.on{background:var(--acc)}
+.wk span{margin-left:6px}
+.pick,.tmbox{background:var(--accsoft);border-radius:14px;padding:16px;margin-bottom:12px;text-align:center}
+.big{font-size:22px;font-weight:700;margin:0 0 12px}
+.clock{font-size:64px;font-weight:700;font-variant-numeric:tabular-nums;margin:0}
+.add button,.pick button,.tmbox button{font:inherit;font-weight:700;border:0;border-radius:12px;background:var(--acc);color:var(--bg);padding:10px 18px;min-height:48px;margin:4px}
+.tmbox button.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.tmbox button.on{outline:3px solid var(--warn)}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input{flex:1;min-width:0;font:inherit;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.add button{margin:0}
+.del{font:inherit;background:none;border:0;color:var(--mute);font-size:22px;min-width:44px;min-height:44px;margin-left:auto}
+ul.menu li{display:flex;align-items:center}
+ul.menu li .del{min-height:32px}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Cleaning checklist</h1>
+<p class="sub" id="sub"></p>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+</main>
+<script>
+var DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var work=[
+ {t:"Morning",s:"1 minute",i:["Make the bed"]},
+ {t:"After dinner",s:"10 minutes, before you sit down",i:["Dishes in the dishwasher or washed","Wipe the bench","Bin out if full","2-minute put-it-back sweep of the lounge"]},
+ {t:"Bonus",s:"Only if you have energy. Skipping is fine.",b:1,i:["One 10-minute task from the Menu tab"]}
+];
+var PLAN={
+ Tue:{h:"Work day",sec:work},Wed:{h:"Work day",sec:work},Thu:{h:"Work day",sec:work},Fri:{h:"Work day",sec:work},
+ Sat:{h:"Work day, minimum only",note:"Fifth work day in a row. Dishes and bin are enough tonight.",sec:[
+  {t:"Morning",s:"1 minute",i:["Make the bed"]},
+  {t:"After dinner",s:"Minimum only",i:["Dishes in the dishwasher or washed","Bin out if full"]}]},
+ Sun:{h:"Main clean, about 45 to 60 minutes",note:"Put on a playlist and stop when it ends. Short on energy? Bathroom and floors give the biggest result.",sec:[
+  {t:"Chunk 1: Bathroom",s:"15 minutes",i:["Toilet","Sink and mirror","Shower wipe"]},
+  {t:"Chunk 2: Floors",s:"15 minutes",i:["Vacuum","Mop the hard floors"]},
+  {t:"Chunk 3: Dusting and surfaces",s:"15 minutes",i:["Living areas dusted","Tidy tables and shelves"]}]},
+ Mon:{h:"Reset for the week, 20 to 30 minutes",note:"When this is done, the rest of Monday is yours.",sec:[
+  {t:"Reset",s:"Take breaks whenever you like",i:["Change the sheets","Start a laundry load","Fold and put away the laundry","Clear old food out of the fridge","Set up one thing for Tuesday morning"]}]}
+};
+var MENU=[
+ ["Kitchen",["Clear and wipe benches","Wipe the stovetop","Clean the microwave","Clear the fridge of old food"]],
+ ["Bathroom",["Toilet and sink","Mirror and shower wipe"]],
+ ["Floors",["Vacuum one room","Mop one room"]],
+ ["Surfaces",["Dust one room","Tidy the coffee table and shelves"]],
+ ["Laundry",["Start a load","Move it to the dryer or line","Fold and put away"]],
+ ["Reset",["10-minute put-things-back-where-they-live sweep"]]
+];
+var CATCH=[
+ {t:"First Sunday",s:"Kitchen and bathroom, in 15-minute bursts",i:["Kitchen: clear and wipe benches","Kitchen: clean the sink and stovetop","Kitchen: wipe the fridge front","Bathroom: toilet","Bathroom: sink and mirror","Bathroom: shower"]},
+ {t:"Second Sunday",s:"Living room and bedroom, in 15-minute bursts",i:["Living room: declutter","Living room: dust","Living room: vacuum","Bedroom: change the sheets","Bedroom: clear surfaces and floor","Bedroom: vacuum"]}
+];
+var tab="today",day=DAYS[new Date().getDay()],store={};
+function wk(){var d=new Date(),s=new Date(d.getFullYear(),0,1);return d.getFullYear()+"w"+Math.ceil(((d-s)/864e5+s.getDay()+1)/7)}
+function load(){try{store=JSON.parse(localStorage.getItem("cl")||"{}")}catch(e){store={}}}
+function save(){try{localStorage.setItem("cl",JSON.stringify(store))}catch(e){}}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function keyFor(ns,si,ii){return ns+"|"+si+"|"+ii}
+function checklist(secs,ns){
+ var total=0,done=0,h="";
+ secs.forEach(function(s,si){
+  h+='<section class="sec'+(s.b?' bonus':'')+'"><h2>'+esc(s.t)+'</h2><p class="s">'+esc(s.s)+'</p>';
+  s.i.forEach(function(x,ii){var k=keyFor(ns,si,ii),on=!!store[k];total++;if(on)done++;
+   h+='<label><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+esc(x)+'</span>'+(s.x?'<button class="del" data-act="del" data-list="x:'+s.x+'" data-idx="'+ii+'" aria-label="Remove task">×</button>':'')+'</label>'});
+  h+='</section>'});
+ return {html:h,total:total,done:done}}
+function render(){
+ var v=document.getElementById("view"),sub=document.getElementById("sub"),h="";
+ document.getElementById("tabs").innerHTML=[["today","Today"],["menu","Menu"],["timer","Timer"],["catch","Catch-up"]].map(function(t){return '<button data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>'}).join("");
+ if(tab==="timer"){sub.textContent="Short bursts beat long plans";h=timerView();}else if(tab==="today"){
+  var p=PLAN[day]||PLAN.Tue;if(!PLAN[day])day="Tue";
+  sub.textContent=p.h;
+  h+='<div class="days">'+["Tue","Wed","Thu","Fri","Sat","Sun","Mon"].map(function(d){return '<button data-day="'+d+'" aria-pressed="'+(d===day)+'">'+d+'</button>'}).join("")+'</div>';
+  var xs=(lists.x&&lists.x[day])||[],c=checklist(xs.length?p.sec.concat([{t:"My tasks",s:"Added by you",x:day,i:xs}]):p.sec,wk()+day);
+  h+='<div class="bar"><i style="width:'+Math.round(c.done/c.total*100)+'%"></i></div>';
+  if(c.done===c.total)h+='<div class="done pop">All done. Nice work.</div>';h+=weekDots();
+  if(p.note)h+='<div class="note">'+esc(p.note)+'</div>';
+  h+=c.html+addbox("x:"+day,"Add a task for "+day)+'<button class="reset" data-reset="'+wk()+day+'">Clear ticks for this day</button>';
+ }else if(tab==="menu"){
+  sub.textContent="Pick one when you have 10 minutes of energy";h+=picker()+customBox();
+  MENU.forEach(function(m){h+='<section class="sec"><h2>'+m[0]+'</h2><ul class="menu">'+m[1].map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></section>'});
+ }else{
+  sub.textContent="Your first two Sundays, instead of the routine";
+  var c2=checklist(CATCH,"catch");
+  h+='<div class="bar"><i style="width:'+Math.round(c2.done/c2.total*100)+'%"></i></div>'+c2.html+'<button class="reset" data-reset="catch">Clear ticks</button>';
+ }
+ v.innerHTML=h}
+document.addEventListener("click",function(e){
+ var t=e.target.closest("button");
+ if(t){
+  if(t.dataset.tab){tab=t.dataset.tab;render()}
+  else if(t.dataset.day){day=t.dataset.day;render()}
+  else if(t.dataset.act){act(t.dataset)}
+  else if(t.dataset.reset){Object.keys(store).forEach(function(k){if(k.indexOf(t.dataset.reset+"|")===0)delete store[k]});save();render()}
+ }});
+document.addEventListener("change",function(e){
+ var k=e.target.dataset&&e.target.dataset.k;
+ if(k){if(e.target.checked)store[k]=1;else delete store[k];save();render()}});
+var lists={x:{},m:[]},T={len:600,left:600,run:false,id:0,end:0,task:"",done:false};
+try{var L=JSON.parse(localStorage.getItem("cl2")||"null");if(L){lists.x=L.x||{};lists.m=L.m||[]}}catch(e){}
+function saveL(){try{localStorage.setItem("cl2",JSON.stringify(lists))}catch(e){}}
+function fmt(s){return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+function pause(){T.run=false;clearInterval(T.id)}
+function setLen(n){pause();T.len=n;T.left=n;T.done=false}
+function start(){if(T.left<=0)T.left=T.len;T.done=false;T.run=true;T.end=Date.now()+T.left*1000;clearInterval(T.id);T.id=setInterval(tick,500)}
+function tick(){if(!T.run)return;T.left=Math.max(0,Math.round((T.end-Date.now())/1000));var e=document.getElementById("tm");if(e)e.textContent=fmt(T.left);if(T.left<=0){pause();T.done=true;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(x){}render()}}
+function timerView(){var m=[5,10,15].map(function(n){return '<button class="alt'+(T.len===n*60?' on':'')+'" data-act="len" data-len="'+n*60+'">'+n+' min</button>'}).join("");return '<div class="tmbox">'+(T.task?'<p class="big">'+esc(T.task)+'</p>':'')+'<p class="clock" id="tm" role="timer">'+fmt(T.left)+'</p>'+(T.done?'<p>Time’s up. You can stop here.</p>':'')+'<div>'+m+'</div><div><button data-act="go">'+(T.run?"Pause":"Start")+'</button><button class="alt" data-act="treset">Reset</button></div></div><p class="sub">Stopping when it ends is allowed. Starting is the hard part.</p>'}
+function picker(){return '<div class="pick"><p class="big">'+(T.task?esc(T.task):"Not sure where to start?")+'</p><button data-act="pick">'+(T.task?"Pick another":"Pick a task for me")+'</button>'+(T.task?'<button data-act="starttask">Start 10-min timer</button>':'')+'</div>'}
+function addbox(list,ph){return '<div class="add"><input class="addin" data-in="'+list+'" placeholder="'+ph+'" maxlength="60"><button data-act="add" data-list="'+list+'">Add</button></div>'}
+function customBox(){return '<section class="sec"><h2>My own tasks</h2><p class="s">Added here, they join the random picker</p><ul class="menu">'+lists.m.map(function(x,i){return '<li>'+esc(x)+'<button class="del" data-act="del" data-list="m" data-idx="'+i+'" aria-label="Remove task">×</button></li>'}).join("")+'</ul>'+addbox("m","Add to your menu")+'</section>'}
+function dayDone(d){var ok=true,any=false;PLAN[d].sec.forEach(function(s,si){if(s.b)return;s.i.forEach(function(x,ii){any=true;if(!store[keyFor(wk()+d,si,ii)])ok=false})});return any&&ok}
+function weekDots(){var n=0,o="";["Tue","Wed","Thu","Fri","Sat","Sun","Mon"].forEach(function(d){var y=dayDone(d);if(y)n++;o+='<b class="'+(y?"on":"")+'" title="'+d+'"></b>'});return '<div class="wk">'+o+'<span>'+n+' of 7 days done</span></div>'}
+function act(d){var a=d.act;
+ if(a==="pick"){var all=[];MENU.forEach(function(m){m[1].forEach(function(x){all.push(m[0]+": "+x)})});lists.m.forEach(function(x){all.push(x)});var n;do{n=all[Math.floor(Math.random()*all.length)]}while(n===T.task&&all.length>1);T.task=n;render()}
+ else if(a==="starttask"){setLen(600);start();tab="timer";render()}
+ else if(a==="len"){setLen(+d.len);render()}
+ else if(a==="go"){if(T.run)pause();else start();render()}
+ else if(a==="treset"){setLen(T.len);render()}
+ else if(a==="add"){var i=document.querySelector('[data-in="'+d.list+'"]'),val=i&&i.value.trim();if(!val)return;if(d.list==="m")lists.m.push(val);else{var k=d.list.slice(2);(lists.x[k]=lists.x[k]||[]).push(val)}saveL();render()}
+ else if(a==="del"){if(d.list==="m")lists.m.splice(+d.idx,1);else{var k2=d.list.slice(2);lists.x[k2].splice(+d.idx,1);Object.keys(store).forEach(function(q){if(q.indexOf(wk()+k2+"|"+PLAN[k2].sec.length+"|")===0)delete store[q]});save()}saveL();render()}}
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("addin")){var b=e.target.nextElementSibling;if(b)b.click()}});
+load();render();
+</script>
+</body>
+</html>
