@@ -2,17 +2,96 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Todo list</title>
+<meta name="claude:search" content="A todo list app with a cleaning checklist with timer, a daily routine checklist and weekly training split, due dates, tags, priorities, drag to reorder, task editing, undo, and backup by copy and paste. Tasks are remembered in the browser. Has a light and dark mode. Styled like a clean notebook page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cleaning checklist</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef3f1;--card:#fff;--ink:#1d2b29;--mute:#5d6f6b;--line:#d3dfdb;--acc:#1f7a6d;--accsoft:#d9eee9;--warn:#b86a12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121c1a;--card:#1b2927;--ink:#e6f0ed;--mute:#97aca7;--line:#2c3d3a;--acc:#4fc0ad;--accsoft:#1f3a35;--warn:#e0a05a}}
-:root[data-theme="dark"]{--bg:#121c1a;--card:#1b2927;--ink:#e6f0ed;--mute:#97aca7;--line:#2c3d3a;--acc:#4fc0ad;--accsoft:#1f3a35;--warn:#e0a05a}
-*{box-sizing:border-box}
+:root{
+  --bg:#eef1f6;--paper:#fbfcfe;--ink:#1b2a4a;--muted:#6b7893;--line:#d9dfeb;--accent:#2f5bea;--done:#9aa5bd;--warn:#d33b4f;--high:#d98a00;
+  --font:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0f1524;--paper:#161d30;--ink:#e6ebf7;--muted:#8d9ab8;--line:#27324d;--accent:#7b9bff;--done:#5a6684;--warn:#ff8a98;--high:#f2b24a;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1524;--paper:#161d30;--ink:#e6ebf7;--muted:#8d9ab8;--line:#27324d;--accent:#7b9bff;--done:#5a6684;--warn:#ff8a98;--high:#f2b24a;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.4;min-height:100vh;display:flex;justify-content:center;padding:clamp(16px,6vw,64px) 16px}
+main{width:100%;max-width:600px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:clamp(34px,8vw,48px);line-height:1;letter-spacing:-.03em;margin:0 0 6px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 24px}
+button,input{font:inherit;color:inherit}
+.ghost{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.add{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--accent)}
+.add input[type=text]{flex:1 1 200px;min-width:0;border:0;background:transparent;padding:16px 18px;outline:none}
+.add input::placeholder{color:var(--muted)}
+input[type=date]{border:0;background:transparent;color:var(--muted);padding:0 8px;min-height:44px}
+.primary{border:0;background:var(--accent);color:var(--paper);font-weight:500;padding:0 22px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible,.chk:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:0 6px 0 10px;min-height:58px;border-bottom:1px solid var(--line);background:var(--paper)}
+li.high{box-shadow:inset 3px 0 0 var(--high)}
+li.drag{opacity:.6;background:var(--bg)}
+.grip{display:none;flex:none;width:18px;color:var(--muted);cursor:grab;touch-action:none;user-select:none;text-align:center;letter-spacing:-3px}
+.can-drag .grip{display:block}
+li label{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:12px 0;cursor:pointer}
+.chk{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:22px;height:22px;border:2px solid var(--muted);border-radius:6px;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.box svg{width:14px;height:14px;stroke:var(--paper);stroke-width:3;fill:none;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .2s .05s}
+.chk:checked+.box{background:var(--accent);border-color:var(--accent)}
+.chk:checked+.box svg{stroke-dashoffset:0}
+.body{min-width:0}
+.txt{overflow-wrap:anywhere;background:linear-gradient(var(--done),var(--done)) 0 55%/0% 2px no-repeat;transition:background-size .3s ease,color .3s}
+.chk:checked~.body .txt{color:var(--done);background-size:100% 2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;font-size:13px;color:var(--muted)}
+.meta .over{color:var(--warn);font-weight:500}
+.tag{color:var(--accent)}
+.act{border:0;background:transparent;color:var(--muted);width:34px;height:40px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1}
+.act:hover{color:var(--accent)}
+.act.on{color:var(--high);font-weight:700}
+.edit{display:flex;flex-wrap:wrap;gap:6px;flex:1;padding:8px 0;align-items:center}
+.edit input[type=text]{flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
+.edit .primary{border-radius:8px;min-height:38px}
+.empty{display:block;padding:36px 18px;text-align:center;color:var(--muted);border:0}
+#tagbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;border-bottom:1px solid var(--line)}
+#tagbar:empty{display:none}
+#tagbar button{border:1px solid var(--line);background:transparent;color:var(--accent);border-radius:99px;padding:2px 12px;font-size:14px;cursor:pointer}
+#tagbar button[aria-pressed="true"]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 18px;color:var(--muted);font-size:15px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;background:transparent;color:var(--muted);font-size:15px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--bg);color:var(--ink);font-weight:500}
+.link{border:0;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;padding:6px 0;text-decoration:underline}
+#backup{margin-top:16px}
+#backup[hidden]{display:none}
+#backup textarea{width:100%;height:110px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
+#backup .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#backup p{margin:0 0 8px;color:var(--muted);font-size:15px}
+#msg{color:var(--muted);font-size:14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast[hidden]{display:none}
+#toast button{border:0;background:transparent;color:var(--paper);font-weight:700;text-decoration:underline;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#routine{margin-bottom:16px}
+#routine summary{padding:14px 18px;cursor:pointer;font-weight:700}
+#routine li{padding:0 18px}
+#routine input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+#routine input:checked+span{color:var(--done);text-decoration:line-through}
+#week{margin:0;padding:0 18px 14px;color:var(--muted);font-size:15px;white-space:pre-line}
+#clean{--card:var(--paper);--mute:var(--muted);--acc:var(--accent);--accsoft:var(--line)}
+#clean[hidden],#todo[hidden]{display:none}
+#clean li{min-height:0;border:0;background:none;padding:3px 0}
+#clean ul.menu{list-style:disc}
+#clean .add{border:0}
+#switch{display:flex;gap:8px;margin-bottom:20px}
+#switch button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer}
+#switch button[aria-pressed="true"]{background:var(--accent);color:var(--paper);font-weight:700}
+#clean{
 h1{font-size:26px;margin:4px 0 2px}
 .sub{color:var(--mute);margin:0 0 14px}
 .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
@@ -55,17 +134,211 @@ ul.menu li{padding:3px 0}
 ul.menu li{display:flex;align-items:center}
 ul.menu li .del{min-height:32px}
 .pop{animation:pop .4s}
-@keyframes pop{50%{transform:scale(1.08)}}
+
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
+}
+@keyframes pop{50%{transform:scale(1.08)}}
 </style>
 </head>
 <body>
 <main>
-<h1>Cleaning checklist</h1>
-<p class="sub" id="sub"></p>
-<div class="tabs" id="tabs"></div>
-<div id="view"></div>
+<nav id="switch"><button type="button" data-v="todo" aria-pressed="true">To-do</button><button type="button" data-v="clean" aria-pressed="false">Cleaning</button></nav>
+<div id="todo">
+  <header>
+    <div><h1>Today’s list</h1><p class="sub" id="summary"></p></div>
+    <button class="ghost" id="theme" type="button">Dark mode</button>
+  </header>
+  <div id="routine">
+    <details class="sheet" open><summary id="rTitle">Today’s routine</summary><ul id="rList"></ul></details>
+    <details><summary>Week split</summary><p id="week">Sun: Boulder
+Mon: Legs, meal prep, chores
+Tue: Pull
+Wed: Rest
+Thu: Boulder
+Fri: Push
+Sat: 30 min easy run</p></details>
+  </div>
+  <div class="sheet">
+    <div class="add">
+      <input id="new" type="text" placeholder="Add a task, use #tags" aria-label="New task" autocomplete="off" maxlength="200">
+      <input id="newDue" type="date" aria-label="Due date">
+      <button class="primary" id="addBtn" type="button">Add task</button>
+    </div>
+    <div id="tagbar" aria-label="Filter by tag"></div>
+    <ul id="list"></ul>
+    <div class="foot">
+      <div class="tabs" role="group" aria-label="Filter tasks">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="active" aria-pressed="false">Active</button>
+        <button type="button" data-f="done" aria-pressed="false">Done</button>
+      </div>
+      <span><button class="link" id="bk" type="button">Backup</button> &nbsp; <button class="link" id="clear" type="button">Clear done</button></span>
+    </div>
+  </div>
+  <section id="backup" hidden>
+    <p>Copy your tasks to move them to another browser or device. To restore, paste them below and choose Load tasks.</p>
+    <textarea id="data" aria-label="Task data" spellcheck="false"></textarea>
+    <div class="row"><button class="ghost" id="copy" type="button">Copy tasks</button><button class="ghost" id="load" type="button">Load tasks</button><span id="msg" role="status"></span></div>
+  </section>
+</div>
+<div id="clean" hidden><h1>Cleaning checklist</h1><p class="sub" id="sub"></p><div class="tabs" id="tabs"></div><div id="view"></div></div>
 </main>
+<div id="toast" role="status" hidden><span id="toastMsg"></span><button id="undo" type="button">Undo</button></div>
+<script>
+(function(){
+  var KEY="todo-items",TKEY="todo-theme",todos=[],filter="all",tagF=null,editing=null,undoData=null,undoTimer=null;
+  var root=document.documentElement,list=document.getElementById("list"),input=document.getElementById("new"),due=document.getElementById("newDue");
+  function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function put(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  try{todos=JSON.parse(get(KEY))||[];}catch(e){todos=[];}
+  if(!Array.isArray(todos))todos=[];
+  function save(){put(KEY,JSON.stringify(todos));}
+  function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;}
+  function parse(s){
+    var tags=[],text=s.replace(/(^|\s)#([\w-]+)/g,function(m,a,b){b=b.toLowerCase();if(tags.indexOf(b)<0)tags.push(b);return a;}).replace(/\s+/g," ").trim();
+    return text?{text:text,tags:tags}:null;
+  }
+  function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+  function fmt(s){return new Date(s+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});}
+  function snap(msg){
+    undoData=JSON.stringify(todos);
+    document.getElementById("toastMsg").textContent=msg;
+    document.getElementById("toast").hidden=false;
+    clearTimeout(undoTimer);undoTimer=setTimeout(function(){document.getElementById("toast").hidden=true;undoData=null;},7000);
+  }
+  document.getElementById("undo").onclick=function(){
+    if(!undoData)return;todos=JSON.parse(undoData);undoData=null;document.getElementById("toast").hidden=true;save();render();
+  };
+  function add(){
+    var p=parse(input.value);if(!p)return;
+    todos.unshift({id:Date.now()+Math.random(),text:p.text,tags:p.tags,due:due.value||"",high:false,done:false});
+    input.value="";due.value="";save();render();input.focus();
+  }
+  function drag(h,li){
+    h.onpointerdown=function(e){
+      e.preventDefault();h.setPointerCapture(e.pointerId);li.classList.add("drag");
+      h.onpointermove=function(ev){
+        var o=document.elementFromPoint(ev.clientX,ev.clientY),over=o&&o.closest?o.closest("li[data-id]"):null;
+        if(over&&over!==li){var r=over.getBoundingClientRect();list.insertBefore(li,ev.clientY<r.top+r.height/2?over:over.nextSibling);}
+      };
+      h.onpointerup=h.onpointercancel=function(){
+        h.onpointermove=h.onpointerup=h.onpointercancel=null;
+        var ids=[].map.call(list.querySelectorAll("li[data-id]"),function(n){return n.dataset.id;});
+        todos.sort(function(a,b){return ids.indexOf(String(a.id))-ids.indexOf(String(b.id));});
+        save();render();
+      };
+    };
+  }
+  function buildEdit(li,t){
+    var w=el("div","edit"),ti=el("input"),di=el("input"),sv=el("button","primary","Save"),cn=el("button","ghost","Cancel");
+    ti.type="text";ti.maxLength=200;ti.setAttribute("aria-label","Edit task");
+    ti.value=t.text+(t.tags||[]).map(function(x){return " #"+x;}).join("");
+    di.type="date";di.value=t.due||"";di.setAttribute("aria-label","Due date");
+    sv.type=cn.type="button";
+    function commit(){var p=parse(ti.value);if(p){t.text=p.text;t.tags=p.tags;t.due=di.value||"";save();}editing=null;render();}
+    sv.onclick=commit;cn.onclick=function(){editing=null;render();};
+    ti.onkeydown=function(e){if(e.key==="Enter")commit();if(e.key==="Escape"){editing=null;render();}};
+    w.appendChild(ti);w.appendChild(di);w.appendChild(sv);w.appendChild(cn);li.appendChild(w);
+    setTimeout(function(){ti.focus();},0);
+  }
+  function render(){
+    var all={};todos.forEach(function(t){(t.tags||[]).forEach(function(g){all[g]=1;});});
+    if(tagF&&!all[tagF])tagF=null;
+    var bar=document.getElementById("tagbar");bar.innerHTML="";
+    Object.keys(all).sort().forEach(function(g){
+      var b=el("button",null,"#"+g);b.type="button";b.setAttribute("aria-pressed",g===tagF);
+      b.onclick=function(){tagF=tagF===g?null:g;render();};bar.appendChild(b);
+    });
+    list.innerHTML="";list.className=(filter==="all"&&!tagF)?"can-drag":"";
+    var shown=todos.filter(function(t){
+      return (filter==="all"||(filter==="done"?t.done:!t.done))&&(!tagF||(t.tags||[]).indexOf(tagF)>=0);
+    });
+    shown.forEach(function(t){
+      var li=document.createElement("li");li.dataset.id=t.id;if(t.high)li.classList.add("high");
+      if(editing===t.id){buildEdit(li,t);list.appendChild(li);return;}
+      var g=el("span","grip","⋮⋮");g.setAttribute("aria-hidden","true");drag(g,li);
+      var lab=document.createElement("label"),c=el("input","chk");c.type="checkbox";c.checked=t.done;
+      c.onchange=function(){t.done=c.checked;save();setTimeout(render,350);};
+      var box=el("span","box");box.innerHTML='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+      var body=el("div","body");body.appendChild(el("span","txt",t.text));
+      var meta=el("div","meta");
+      if(t.due){var od=!t.done&&t.due<today();meta.appendChild(el("span",od?"over":null,(od?"Overdue: ":"Due ")+fmt(t.due)));}
+      (t.tags||[]).forEach(function(x){meta.appendChild(el("span","tag","#"+x));});
+      if(meta.childNodes.length)body.appendChild(meta);
+      lab.appendChild(c);lab.appendChild(box);lab.appendChild(body);
+      var fl=el("button","act"+(t.high?" on":""),"!");fl.type="button";fl.setAttribute("aria-pressed",!!t.high);
+      fl.setAttribute("aria-label","High priority: "+t.text);fl.onclick=function(){t.high=!t.high;save();render();};
+      var ed=el("button","act","✎");ed.type="button";ed.setAttribute("aria-label","Edit task: "+t.text);ed.onclick=function(){editing=t.id;render();};
+      var d=el("button","act","×");d.type="button";d.setAttribute("aria-label","Delete task: "+t.text);
+      d.onclick=function(){snap("Task deleted.");todos=todos.filter(function(x){return x!==t;});save();render();};
+      li.appendChild(g);li.appendChild(lab);li.appendChild(fl);li.appendChild(ed);li.appendChild(d);list.appendChild(li);
+    });
+    if(!shown.length){
+      var e=el("li","empty",todos.length?(filter==="done"?"Nothing finished yet.":"No tasks match. Try another filter."):"No tasks yet. Type one above and press Enter.");
+      list.appendChild(e);
+    }
+    var open=todos.filter(function(t){return !t.done;}).length,over=todos.filter(function(t){return !t.done&&t.due&&t.due<today();}).length;
+    document.getElementById("summary").textContent=todos.length?open+" to do, "+(todos.length-open)+" done"+(over?", "+over+" overdue":""):"Nothing planned yet";
+    document.getElementById("clear").style.visibility=todos.length-open?"visible":"hidden";
+    document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.f===filter);});
+  }
+  document.getElementById("addBtn").onclick=add;
+  input.addEventListener("keydown",function(e){if(e.key==="Enter")add();});
+  document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){filter=b.dataset.f;render();};});
+  document.getElementById("clear").onclick=function(){snap("Done tasks cleared.");todos=todos.filter(function(t){return !t.done;});save();render();};
+  /* backup */
+  var panel=document.getElementById("backup"),data=document.getElementById("data"),msg=document.getElementById("msg");
+  document.getElementById("bk").onclick=function(){panel.hidden=!panel.hidden;msg.textContent="";if(!panel.hidden)data.value=JSON.stringify(todos);};
+  document.getElementById("copy").onclick=function(){
+    data.value=JSON.stringify(todos);data.select();
+    try{navigator.clipboard.writeText(data.value).then(function(){msg.textContent="Copied.";},function(){msg.textContent="Text selected. Press Ctrl+C or Cmd+C to copy.";});}
+    catch(e){msg.textContent="Text selected. Press Ctrl+C or Cmd+C to copy.";}
+  };
+  document.getElementById("load").onclick=function(){
+    try{
+      var n=JSON.parse(data.value);
+      if(!Array.isArray(n)||n.some(function(x){return !x||typeof x.text!=="string";}))throw 0;
+      snap("Tasks loaded.");
+      todos=n.map(function(x){return {id:x.id||Date.now()+Math.random(),text:x.text,tags:Array.isArray(x.tags)?x.tags:[],due:x.due||"",high:!!x.high,done:!!x.done};});
+      save();render();msg.textContent="Loaded "+todos.length+" tasks.";
+    }catch(e){msg.textContent="That doesn’t look like task data. Paste the text you copied.";}
+  };
+  /* theme */
+  var tb=document.getElementById("theme");
+  function eff(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+  function label(){tb.textContent=eff()==="dark"?"Light mode":"Dark mode";}
+  var st=get(TKEY);if(st==="light"||st==="dark")root.setAttribute("data-theme",st);
+  tb.onclick=function(){var n=eff()==="dark"?"light":"dark";root.setAttribute("data-theme",n);put(TKEY,n);label();};
+  label();render();
+})();
+</script>
+<script>
+(function(){
+  var train=["Boulder","Legs (before chores)","Pull: back and biceps","","Boulder","Push: chest, shoulders, triceps","30 min easy run"];
+  var names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],shown="";
+  function steps(d){
+    if(d===0)return [train[0],"Pack gym bag for Monday","Read for 15 mins before bed"];
+    if(d===1)return [train[1],"Meal prep","Cleaning (see Cleaning tab)","Pack bag and lay out clothes for work","Read for 15 mins before bed"];
+    var s=["6:00 Wake up","Meds (if you take any)","Breakfast","Teeth and get dressed","Lunch, keys, bag","7:30 Leave (alarm 7:20)"];
+    if(train[d])s.push("7:00 pm "+train[d]);
+    return s.concat(["8:30 Dinner","Quick clean (see Cleaning tab)","9:00 Shower and pack for tomorrow","9:45 Read for 15 mins","10:00 Lights out"]);
+  }
+  function draw(){
+    var now=new Date(),key=now.toDateString(),d=now.getDay(),done={};
+    if(key===shown)return;shown=key;
+    try{var v=JSON.parse(localStorage.getItem("routine-done"));if(v&&v.day===key)done=v.done;}catch(e){}
+    document.getElementById("rTitle").textContent=names[d]+" routine";
+    var ul=document.getElementById("rList");ul.innerHTML="";
+    steps(d).forEach(function(t){
+      var li=document.createElement("li"),l=document.createElement("label"),c=document.createElement("input"),s=document.createElement("span");
+      c.type="checkbox";c.checked=!!done[t];s.textContent=t;
+      c.onchange=function(){done[t]=c.checked;try{localStorage.setItem("routine-done",JSON.stringify({day:key,done:done}));}catch(e){}};
+      l.appendChild(c);l.appendChild(s);li.appendChild(l);ul.appendChild(li);
+    });
+  }
+  draw();setInterval(draw,60000);document.addEventListener("visibilitychange",draw);
+})();
+</script>
 <script>
 var DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 var work=[
@@ -86,12 +359,12 @@ var PLAN={
   {t:"Reset",s:"Take breaks whenever you like",i:["Change the sheets","Start a laundry load","Fold and put away the laundry","Clear old food out of the fridge","Set up one thing for Tuesday morning"]}]}
 };
 var MENU=[
- ["Kitchen",["Clear and wipe benches","Wipe the stovetop","Clean the microwave","Clear the fridge of old food"]],
+ ["Kitchen",["Clear and wipe benches","Wipe the stovetop","Clean the microwave","Clear the fridge of old food","Wipe cupboard handles and light switches"]],
  ["Bathroom",["Toilet and sink","Mirror and shower wipe"]],
  ["Floors",["Vacuum one room","Mop one room"]],
  ["Surfaces",["Dust one room","Tidy the coffee table and shelves"]],
- ["Laundry",["Start a load","Move it to the dryer or line","Fold and put away"]],
- ["Reset",["10-minute put-things-back-where-they-live sweep"]]
+ ["Laundry",["Start a load","Move it to the dryer or line","Fold and put away","Swap the towels"]],
+ ["Reset",["10-minute put-things-back-where-they-live sweep","Empty and air out your gym bag","Wipe down your climbing gear bag and shoes","Empty the bins"]]
 ];
 var CATCH=[
  {t:"First Sunday",s:"Kitchen and bathroom, in 15-minute bursts",i:["Kitchen: clear and wipe benches","Kitchen: clean the sink and stovetop","Kitchen: wipe the fridge front","Bathroom: toilet","Bathroom: sink and mirror","Bathroom: shower"]},
@@ -167,6 +440,10 @@ function act(d){var a=d.act;
  else if(a==="del"){if(d.list==="m")lists.m.splice(+d.idx,1);else{var k2=d.list.slice(2);lists.x[k2].splice(+d.idx,1);Object.keys(store).forEach(function(q){if(q.indexOf(wk()+k2+"|"+PLAN[k2].sec.length+"|")===0)delete store[q]});save()}saveL();render()}}
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("addin")){var b=e.target.nextElementSibling;if(b)b.click()}});
 load();render();
+var seen=new Date().toDateString();
+function newDay(){var n=new Date().toDateString();if(n===seen)return;seen=n;day=DAYS[new Date().getDay()];render()}
+setInterval(newDay,60000);document.addEventListener("visibilitychange",newDay);
+document.querySelectorAll("#switch button").forEach(function(b){b.onclick=function(){var v=b.dataset.v;document.getElementById("todo").hidden=v!=="todo";document.getElementById("clean").hidden=v!=="clean";document.querySelectorAll("#switch button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})}});
 </script>
 </body>
 </html>
